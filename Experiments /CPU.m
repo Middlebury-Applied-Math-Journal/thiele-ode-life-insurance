@@ -117,7 +117,7 @@ end
 
 xlabel('Absolute Step Size |h|');
 ylabel('Reserve at t = 0 ($)');
-ylim([-30000 350000])
+ylim([0 100000])
 title('Numerical Reserves by Age under Gompertz Mortality');
 legend('Location','eastoutside');
 grid on;
@@ -237,7 +237,7 @@ end
 
 xlabel('Absolute Step Size |h|');
 ylabel('Reserve at t = 0 ($)');
-ylim([-30000 350000])
+ylim([0 100000])
 title('Numerical Reserves by Age under Makeham Mortality');
 legend('Location','eastoutside');
 grid on;
@@ -356,7 +356,7 @@ title('Makeham Mortality at Age 70');
 legend('Euler','RK4','Trapezoidal');
 grid on;
 
-sgtitle('CPU Time vs. Step-Size');
+sgtitle('Step-Size vs. CPU Time');
 
 %%
 % Errors vs CPU time
@@ -367,6 +367,8 @@ error_RK = abs(Gompertz_RK(j,:) - Gompertz_exact(j));
 error_trap = abs(Gompertz_trap(j,:) - Gompertz_exact(j));
  
 %plotting
+figure;
+j = 3;
 subplot(1,2,1);
 hold on;
 
@@ -376,6 +378,8 @@ plot(Gompertz_time_trap(j,:),error_trap,'LineWidth',1.5);
 
 xlabel('CPU Time (in seconds)');
 ylabel('Absolute Error (in dollars)');
+xlim([0 0.03]);
+ylim([0 0.0005]);
 title('Gompertz Mortality at Age 70');
 legend('Euler','RK4','Trapezoidal');
 grid on;
@@ -387,7 +391,7 @@ error_RK = abs(Makeham_RK(j,:) - Makeham_exact(j));
 error_trap = abs(Makeham_trap(j,:) - Makeham_exact(j));
  
 %plotting
-subplot(1,2,1);
+subplot(1,2,2);
 hold on;
 
 plot(Makeham_time_euler(j,:),error_euler,'LineWidth',1.5, 'Color', 'b');
@@ -396,8 +400,51 @@ plot(Makeham_time_trap(j,:),error_trap,'LineWidth',1.5);
 
 xlabel('CPU Time (in seconds)');
 ylabel('Absolute Error (in dollars)');
+xlim([0 0.03]);
+ylim([0 0.0005]);
 title('Makeham Mortality at Age 70');
 legend('Euler','RK4','Trapezoidal');
 grid on;
 
 sgtitle('CPU Time vs. Absolute Error');
+
+%%
+% Error v Step-size
+
+figure;
+j = 3;
+subplot(1,2,1);
+hold on;
+
+plot(T./N_vals,error_euler,'LineWidth',1.5, 'Color', 'b');
+plot(T./N_vals,error_RK,'LineWidth',1.5, 'Color', 'r');
+plot(T./N_vals,error_trap,'LineWidth',1.5);
+
+xlabel('Absolute Step Size |h|');
+ylabel('Absolute Error (in dollars)');
+xlim([0 2]);
+ylim([0 1]);
+title('Gompertz Mortality at Age 70');
+legend('Euler','RK4','Trapezoidal');
+grid on;
+
+
+%Makeham Mortality
+%plotting
+subplot(1,2,2);
+hold on;
+
+plot(T./N_vals,error_euler,'LineWidth',1.5, 'Color', 'b');
+plot(T./N_vals,error_RK,'LineWidth',1.5, 'Color', 'r');
+plot(T./N_vals,error_trap,'LineWidth',1.5);
+
+xlabel('Absolute Step Size |h|');
+ylabel('Absolute Error (in dollars)');
+xlim([0 2]);
+ylim([0 1]);
+title('Makeham Mortality at Age 70');
+legend('Euler','RK4','Trapezoidal');
+grid on;
+
+sgtitle('Step- Size vs. Absolute Error');
+
