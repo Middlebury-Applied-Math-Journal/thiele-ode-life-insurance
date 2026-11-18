@@ -448,3 +448,133 @@ grid on;
 
 sgtitle('Step- Size vs. Absolute Error');
 
+%% Accuracy vs Computational Efficiency
+
+j = 3; % Age 70
+
+tolerances = [1000 100, 1, 0.01, 0.001];
+
+% Gompertz errors
+error_euler = abs(Gompertz_euler(j,:) - Gompertz_exact(j));
+error_RK = abs(Gompertz_RK(j,:) - Gompertz_exact(j));
+error_trap = abs(Gompertz_trap(j,:) - Gompertz_exact(j));
+
+comp_times = NaN(length(tolerances),3);
+
+for k = 1:length(tolerances)
+    tol = tolerances(k);
+
+    % Minimum measured time meeting the tolerance
+    time_euler = min(Gompertz_time_euler(j,error_euler <= tol));
+    time_RK = min(Gompertz_time_RK(j,error_RK <= tol));
+    time_trap = min(Gompertz_time_trap(j,error_trap <= tol));
+    if isempty(time_euler)
+        comp_times(k,1) = NaN;
+    else
+        comp_times(k,1) = time_euler;
+    end
+
+    if isempty(time_RK)
+        comp_times(k,2) = NaN;
+    else
+        comp_times(k,2) = time_RK;
+    end
+
+    if isempty(time_trap)
+        comp_times(k,3) = NaN;
+    else
+        comp_times(k,3) = time_trap;
+    end
+
+    fprintf('Tolerance: $%.2f\n',tol);
+    fprintf('CPU Euler: %.6f seconds\n',time_euler);
+    fprintf('CPU RK4: %.6f seconds\n',time_RK);
+    fprintf('CPU Trapezoidal: %.6f seconds\n\n',time_trap);
+
+end
+
+%plot
+figure;
+hold on;
+
+plot(1:length(tolerances),comp_times(:,1),'LineWidth',1.5, 'Color', 'b');
+plot(1:length(tolerances),comp_times(:,2),'LineWidth',1.5, 'Color', 'r');
+plot(1:length(tolerances),comp_times(:,3),'LineWidth',1.5);
+
+
+xticks(1:length(tolerances));
+xticklabels(string(tolerances));
+xlabel('Maximum Acceptable Error (Tolerance in $)');
+ylabel('CPU time (seconds)');
+ylim([0 0.0005]);
+title('Tradeoff of Accuracy vs Computational Time under Gompertz Mortality');
+legend('Euler','RK4','Trapezoidal');
+grid on;
+
+%%
+j = 3; % Age 70
+
+tolerances = [1000 100, 1, 0.01, 0.001];
+
+% Gompertz errors
+error_euler = abs(Makeham_euler(j,:) - Makeham_exact(j));
+error_RK = abs(Makeham_RK(j,:) - Makeham_exact(j));
+error_trap = abs(Makeham_trap(j,:) - Makeham_exact(j));
+
+comp_times = NaN(length(tolerances),3);
+
+for k = 1:length(tolerances)
+    tol = tolerances(k);
+
+    % Minimum measured time meeting the tolerance
+    time_euler = min(Makeham_time_euler(j,error_euler <= tol));
+    time_RK = min(Makeham_time_RK(j,error_RK <= tol));
+    time_trap = min(Makeham_time_trap(j,error_trap <= tol));
+    if isempty(time_euler)
+        comp_times(k,1) = NaN;
+    else
+        comp_times(k,1) = time_euler;
+    end
+
+    if isempty(time_RK)
+        comp_times(k,2) = NaN;
+    else
+        comp_times(k,2) = time_RK;
+    end
+
+    if isempty(time_trap)
+        comp_times(k,3) = NaN;
+    else
+        comp_times(k,3) = time_trap;
+    end
+
+    fprintf('Tolerance: $%.2f\n',tol);
+    fprintf('CPU Euler: %.6f seconds\n',time_euler);
+    fprintf('CPU RK4: %.6f seconds\n',time_RK);
+    fprintf('CPU Trapezoidal: %.6f seconds\n\n',time_trap);
+
+end
+
+%plot
+figure;
+hold on;
+
+plot(1:length(tolerances),comp_times(:,1),'LineWidth',1.5, 'Color', 'b');
+plot(1:length(tolerances),comp_times(:,2),'LineWidth',1.5, 'Color', 'r');
+plot(1:length(tolerances),comp_times(:,3),'LineWidth',1.5);
+
+
+xticks(1:length(tolerances));
+xticklabels(string(tolerances));
+xlabel('Maximum Acceptable Error (Tolerance in $)');
+ylabel('CPU time (seconds)');
+ylim([0 0.0005]);
+title('Tradeoff of Accuracy vs Computational Time under Makeham Mortality');
+legend('Euler','RK4','Trapezoidal');
+grid on;
+
+results_efficiency = table(tolerances', ...
+    comp_times(:,1), comp_times(:,2), comp_times(:,3), ...
+    'VariableNames', {'Tolerance', 'Euler', 'RK4', 'Trapezoidal'});
+
+disp(results_efficiency);
