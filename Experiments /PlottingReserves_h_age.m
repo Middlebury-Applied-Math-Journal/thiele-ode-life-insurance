@@ -25,11 +25,6 @@ Gompertz_RK = zeros(length(ages),length(N_vals));
 Gompertz_trap = zeros(length(ages),length(N_vals));
 Gompertz_exact = zeros(size(ages));
 
-%creating time arrays to store CPU times 
-Gompertz_time_euler = zeros(length(ages),length(N_vals));
-Gompertz_time_RK = zeros(length(ages),length(N_vals));
-Gompertz_time_trap = zeros(length(ages),length(N_vals));
-
 %loop through policy starting age
 colors = lines(length(ages));
 figure;
@@ -62,22 +57,10 @@ for j = 1:length(ages)
         tic;
     for n = 1:N
         V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
-    end
-    Gompertz_time_euler(j,i) = toc;
-    
-    % RK4
-    tic;
-    for n = 1:N
         V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
-    end
-    Gompertz_time_RK(j,i) = toc;
-    
-    % Trapezoidal
-    tic;
-    for n = 1:N
         V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
     end
-    Gompertz_time_trap(j,i) = toc;
+    
     
         % Store reserve at t = 0 for each step size
         V0_euler(i) = V_euler(end);
@@ -122,35 +105,6 @@ title('Numerical Reserves by Age under Gompertz Mortality');
 legend('Location','eastoutside');
 grid on;
     
-    %results = table(N_vals', (T./N_vals)',V0_euler', V0_RK', V0_trap', ...
-        %'VariableNames', {'N','StepSize', ...
-        %'EulerReserve','RK4Reserve','TrapezoidalReserve'});
-    
-    %disp(results);
-    
-   
-    
-
-% Find reserve at year 10, indicated year of textbook. Same as 40 years old
-%YR0 = find(t == 0,1);
-%fprintf('Gompertz reserve at year 0: %.10f\n',Gompertz_exact(YR0));
-
-%error_euler = abs(V0_euler - Gompertz_exact(YR0));
-%error_RK = abs(V0_RK - Gompertz_exact(YR0));
-%error_trap = abs(V0_trap - Gompertz_exact(YR0));
-
-%figure;
-
-%plot(T./N_vals,V0_euler,'o-','LineWidth',1.5);
-%hold on;
-%plot(T./N_vals,V0_RK,'s-','LineWidth',1.5);
-%plot(T./N_vals,V0_trap,'^-','LineWidth',1.5);
-
-%xlabel('Absolute Step Size |h|');
-%ylabel('Reserve at t = 0 ($)');
-%title('Numerical Reserves under Gompertz Mortality');
-%legend('Euler','RK4','Trapezoidal','Location','best');
-%grid on;
 
 
 
@@ -176,10 +130,6 @@ Makeham_RK = zeros(length(ages),length(N_vals));
 Makeham_trap = zeros(length(ages),length(N_vals));
 Makeham_exact = zeros(size(ages));
 
-%creating time arrays to store CPU times 
-Makeham_time_euler = zeros(length(ages),length(N_vals));
-Makeham_time_RK = zeros(length(ages),length(N_vals));
-Makeham_time_trap = zeros(length(ages),length(N_vals));
 
 colors = lines(length(ages));
 figure;
@@ -213,22 +163,10 @@ for j = 1:length(ages)
         tic;
         for n = 1:N
             V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
-        end
-        Makeham_time_euler(j,i) = toc;
-    
-        % RK4
-        tic;
-        for n = 1:N
             V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
-        end
-        Makeham_time_RK(j,i) = toc;
-    
-        % Trapezoidal
-        tic;
-        for n = 1:N
             V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
         end
-        Makeham_time_trap(j,i) = toc;
+        
     
         % Store reserve at t = 0 for each step size
         V0_euler(i) = V_euler(end);
@@ -273,27 +211,6 @@ grid on;
 
 
 
-
-% Find reserve at year 10, indicated year of textbook. Same as 40 years old
-%YR0 = find(t == 0,1);
-%fprintf('Makeham reserve at year 0: %.10f\n',Makeham_exact(YR0));
-
-%error_euler = abs(V0_euler - Makeham_exact(YR0));
-%error_RK = abs(V0_RK - Makeham_exact(YR0));
-%error_trap = abs(V0_trap - Makeham_exact(YR0));
-
-%figure;
-
-%plot(T./N_vals,V0_euler,'o-','LineWidth',1.5);
-%hold on;
-%plot(T./N_vals,V0_RK,'s-','LineWidth',1.5);
-%plot(T./N_vals,V0_trap,'^-','LineWidth',1.5);
-
-%xlabel('Absolute Step Size |h|');
-%ylabel('Reserve at t = 0 ($)');
-%title('Numerical Reserves under Makeham Mortality');
-%legend('Euler','RK4','Trapezoidal','Location','best');
-%grid on;
 
 
 
@@ -464,44 +381,3 @@ for j = 1:length(ages)
 end
 
 sgtitle('Absolute Error vs. Step Size');
-%%
-%Plotting CPU times vs Step-size
-
-figure;
-
-% Gompertz Mortality
-subplot(1,2,1);
-hold on;
-% Plot age 70 (third row of N_vals = [1,2,4,10,20])
-j = 3;
-
-%plotting age 70 thorugh all h values
-plot(T./N_vals,Gompertz_time_euler(j,:),'LineWidth',1.5, 'Color', 'b');
-plot(T./N_vals,Gompertz_time_RK(j,:),'LineWidth',1.5,'Color', 'r');
-plot(T./N_vals,Gompertz_time_trap(j,:),'LineWidth',1.5);
-
-xlabel('Absolute Step Size |h|');
-ylabel('CPU Time in seconds');
-title('Gompertz Mortality at Age 70');
-legend('Euler','RK4','Trapezoidal');
-grid on;
-
-
-% Makeham Mortality
-subplot(1,2,2);
-hold on;
-
-plot(T./N_vals,Makeham_time_euler(j,:),'LineWidth',1.5, 'Color', 'b');
-plot(T./N_vals,Makeham_time_RK(j,:),'LineWidth',1.5, 'Color', 'r');
-plot(T./N_vals,Makeham_time_trap(j,:),'LineWidth',1.5);
-
-xlabel('Absolute Step Size |h|');
-ylabel('CPU Time in seconds)');
-title('Makeham Mortality at Age 70');
-legend('Euler','RK4','Trapezoidal');
-grid on;
-
-sgtitle('CPU Time vs. Step-Size');
-
-
-
