@@ -261,7 +261,7 @@ mu = @(t) mu_const;
 
 
 %creating timegrid
-N_vals = [10, 100,200,400,1000,2000,10000, 100000];
+N_vals = [10, 100, 200, 400,1000,2000,10000, 100000];
 
 V0_euler = zeros(size(N_vals));
 V0_RK = zeros(size(N_vals));
@@ -358,5 +358,46 @@ grid on;
 
 sgtitle('CPU Time vs. Step-Size');
 
+%%
+% Errors vs CPU time
+
+%Gompertz Mortality
+error_euler = abs(Gompertz_euler(j,:) - Gompertz_exact(j));
+error_RK = abs(Gompertz_RK(j,:) - Gompertz_exact(j));
+error_trap = abs(Gompertz_trap(j,:) - Gompertz_exact(j));
+ 
+%plotting
+subplot(1,2,1);
+hold on;
+
+plot(Gompertz_time_euler(j,:),error_euler,'LineWidth',1.5, 'Color', 'b');
+plot(Gompertz_time_RK(j,:),error_RK,'LineWidth',1.5, 'Color', 'r');
+plot(Gompertz_time_trap(j,:),error_trap,'LineWidth',1.5);
+
+xlabel('CPU Time (in seconds)');
+ylabel('Absolute Error (in dollars)');
+title('Gompertz Mortality at Age 70');
+legend('Euler','RK4','Trapezoidal');
+grid on;
 
 
+%Makeham Mortality
+error_euler = abs(Makeham_euler(j,:) - Makeham_exact(j));
+error_RK = abs(Makeham_RK(j,:) - Makeham_exact(j));
+error_trap = abs(Makeham_trap(j,:) - Makeham_exact(j));
+ 
+%plotting
+subplot(1,2,1);
+hold on;
+
+plot(Makeham_time_euler(j,:),error_euler,'LineWidth',1.5, 'Color', 'b');
+plot(Makeham_time_RK(j,:),error_RK,'LineWidth',1.5, 'Color', 'r');
+plot(Makeham_time_trap(j,:),error_trap,'LineWidth',1.5);
+
+xlabel('CPU Time (in seconds)');
+ylabel('Absolute Error (in dollars)');
+title('Makeham Mortality at Age 70');
+legend('Euler','RK4','Trapezoidal');
+grid on;
+
+sgtitle('CPU Time vs. Absolute Error');
