@@ -464,7 +464,7 @@ plot(T./N_vals,error_trap,'LineWidth',1.5);
 
 xlabel('Absolute Step Size |h|');
 ylabel('Absolute Error (in dollars)');
-xlim([0 2]);
+xlim([0 10]);
 ylim([0 1]);
 title('Makeham Mortality at Age 70');
 legend('Euler','RK4','Trapezoidal');
