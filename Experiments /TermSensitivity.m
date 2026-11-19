@@ -68,29 +68,10 @@ for j = 1:length(ages)
 end
 
 %calculating errors
-error_euler = abs(Gompertz_euler - Gompertz_exact);
-error_RK = abs(Gompertz_RK - Gompertz_exact);
-error_trap = abs(Gompertz_trap - Gompertz_exact);
+Gomp_error_euler = abs(Gompertz_euler - Gompertz_exact);
+Gomp_error_RK = abs(Gompertz_RK - Gompertz_exact);
+Gomp_error_trap = abs(Gompertz_trap - Gompertz_exact);
 
-%plotting 
-figure; 
-hold on; 
-age_styles = {'-', '--', ':', '-.'};
-for j=1:length(ages)
-    plot(T_vals, error_euler(j,:), 'LineWidth',1.5, 'Color','b', ...
-        'LineStyle',age_styles{j}, 'DisplayName', sprintf('Euler at Age %d', ages(j)));
-    plot(T_vals, error_RK(j,:), 'LineWidth',1.5, 'Color','r', ...
-        'LineStyle',age_styles{j},'DisplayName', sprintf('RK4 at Age %d', ages(j)));
-    plot(T_vals, error_trap(j,:), 'LineWidth',1.5, 'Color','g', ...
-        'LineStyle',age_styles{j}, 'DisplayName', sprintf('Trapezoidal at Age %d', ages(j)));
-end
-
-xlabel('Policy term length T in Years');
-ylabel('Absolute error in dollars');
-title('Policy Term length vs Absolute Error under Gompertz Mortality');
-legend('Location','best')
-grid on 
-set(gca,'YScale','log');
 
 %%
 %Makeham Mortality
@@ -161,20 +142,44 @@ for j = 1:length(ages)
 end
 
 %calculating errors
-error_euler = abs(Makeham_euler - Makeham_exact);
-error_RK = abs(Makeham_RK - Makeham_exact);
-error_trap = abs(Makeham_trap - Makeham_exact);
+Mak_error_euler = abs(Makeham_euler - Makeham_exact);
+Mak_error_RK = abs(Makeham_RK - Makeham_exact);
+Mak_error_trap = abs(Makeham_trap - Makeham_exact);
 
-%plotting 
+%%
+
+%plotting as a subplot
 figure; 
-hold on; 
+ 
 age_styles = {'-', '--', ':', '-.'};
+subplot(1,2,1);
+hold on; 
+
 for j=1:length(ages)
-    plot(T_vals, error_euler(j,:), 'LineWidth',1.5, 'Color','b', ...
+    plot(T_vals, Gomp_error_euler(j,:), 'LineWidth',1.5, 'Color','b', ...
         'LineStyle',age_styles{j}, 'DisplayName', sprintf('Euler at Age %d', ages(j)));
-    plot(T_vals, error_RK(j,:), 'LineWidth',1.5, 'Color','r', ...
+    plot(T_vals, Gomp_error_RK(j,:), 'LineWidth',1.5, 'Color','r', ...
         'LineStyle',age_styles{j},'DisplayName', sprintf('RK4 at Age %d', ages(j)));
-    plot(T_vals, error_trap(j,:), 'LineWidth',1.5, 'Color','g', ...
+    plot(T_vals, Gomp_error_trap(j,:), 'LineWidth',1.5, 'Color','g', ...
+        'LineStyle',age_styles{j}, 'DisplayName', sprintf('Trapezoidal at Age %d', ages(j)));
+end
+
+xlabel('Policy term length T in Years');
+ylabel('Absolute error in dollars');
+title('Policy Term length vs Absolute Error under Gompertz Mortality');
+legend('Location','best')
+set(gca,'YScale','log');
+grid on 
+
+%Makeham 
+subplot(1,2,2);
+hold on;
+for j=1:length(ages)
+    plot(T_vals, Mak_error_euler(j,:), 'LineWidth',1.5, 'Color','b', ...
+        'LineStyle',age_styles{j}, 'DisplayName', sprintf('Euler at Age %d', ages(j)));
+    plot(T_vals, Mak_error_RK(j,:), 'LineWidth',1.5, 'Color','r', ...
+        'LineStyle',age_styles{j},'DisplayName', sprintf('RK4 at Age %d', ages(j)));
+    plot(T_vals, Mak_error_trap(j,:), 'LineWidth',1.5, 'Color','g', ...
         'LineStyle',age_styles{j}, 'DisplayName', sprintf('Trapezoidal at Age %d', ages(j)));
 end
 
@@ -182,9 +187,11 @@ xlabel('Policy term length T in Years');
 ylabel('Absolute error in dollars');
 title('Policy Term length vs Absolute Error under Makeham Mortality');
 legend('Location','best')
-grid on 
 set(gca,'YScale','log');
+grid on 
 
+sgtitle('Policy Term vs Absolute Error by Mortality Model');
+legend('Location','eastoutside');
 
 
     

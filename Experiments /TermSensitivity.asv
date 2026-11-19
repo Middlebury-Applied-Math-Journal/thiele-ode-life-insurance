@@ -155,21 +155,24 @@ for j = 1:length(ages)
         %calculate refrence solution for Gompertz
         I = @(t) exp(-delta*t -A*t - (B*c.^(x+t))/log(c));
         full_int_mak = @(s) I(s).*(P-S*mu(s));
-        integral_sol_mak = integral(full_int_mak,tn,T);
-        Makeham_exact(n) = (I(T)*S - integral_sol_mak)/I(0);
-        Makeham_exact(j,i) = (I(T)*S - integral_sol_gomp)/I(0);
+        integral_sol_mak = integral(full_int_mak,0,T);
+        Makeham_exact(j,i) = (I(T)*S - integral_sol_mak)/I(0);
     end
 end
 
 %calculating errors
-error_euler = abs(Gompertz_euler - Gompertz_exact);
-error_RK = abs(Gompertz_RK - Gompertz_exact);
-error_trap = abs(Gompertz_trap - Gompertz_exact);
+error_euler = abs(Makeham_euler - Makeham_exact);
+error_RK = abs(Makeham_RK - Makeham_exact);
+error_trap = abs(Makeham_trap - Makeham_exact);
 
-%plotting 
+%%
+
+%plotting as a subplot
+
 figure; 
-hold on; 
+ 
 age_styles = {'-', '--', ':', '-.'};
+
 for j=1:length(ages)
     plot(T_vals, error_euler(j,:), 'LineWidth',1.5, 'Color','b', ...
         'LineStyle',age_styles{j}, 'DisplayName', sprintf('Euler at Age %d', ages(j)));
@@ -181,7 +184,7 @@ end
 
 xlabel('Policy term length T in Years');
 ylabel('Absolute error in dollars');
-title('Policy Term length vs Absolute Error under Gompertz Mortality');
+title('Policy Term length vs Absolute Error under Makeham Mortality');
 legend('Location','best')
 grid on 
 set(gca,'YScale','log');
