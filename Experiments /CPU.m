@@ -53,31 +53,37 @@ for j = 1:length(ages)
         V_RK = zeros(1,N+1);
         V_trap = zeros(1,N+1);
     
-        %creating first entry of array as terminal condition
-        V_euler(1) = S;
-        V_RK(1) = S;
-        V_trap(1) = S;
-    
+      
         % Solve using numerical methods
-        tic;
-    for n = 1:N
-        V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
+    repeats = 100;
+    tic;
+    for r=1:repeats
+        V_euler(1) = S;
+        for n = 1:N
+            V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
+        end
     end
-    Gompertz_time_euler(j,i) = toc;
+    Gompertz_time_euler(j,i) = toc/repeats;
     
     % RK4
     tic;
-    for n = 1:N
-        V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
+    for r=1:repeats
+        V_RK(1) = S;
+        for n = 1:N
+            V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
+        end
     end
-    Gompertz_time_RK(j,i) = toc;
+    Gompertz_time_RK(j,i) = toc/repeats;
     
     % Trapezoidal
     tic;
-    for n = 1:N
-        V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
+    for r=1:repeats
+        V_trap(1) = S;
+        for n = 1:N
+            V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
+        end
     end
-    Gompertz_time_trap(j,i) = toc;
+    Gompertz_time_trap(j,i) = toc/repeats;
     
         % Store reserve at t = 0 for each step size
         V0_euler(i) = V_euler(end);
@@ -121,7 +127,6 @@ ylim([0 100000])
 title('Numerical Reserves by Age under Gompertz Mortality');
 legend('Location','eastoutside');
 grid on;
-    
 
 
 
@@ -181,25 +186,35 @@ for j = 1:length(ages)
         V_trap(1) = S;
     
         % Solve using numerical methods
+        repeats = 100;
         tic;
-        for n = 1:N
-            V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
+        for r=1:repeats
+            V_euler(1) = S;
+            for n = 1:N
+                V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
+            end
         end
-        Makeham_time_euler(j,i) = toc;
-    
+        Makeham_time_euler(j,i) = toc/repeats;
+        
         % RK4
         tic;
-        for n = 1:N
-            V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
+        for r=1:repeats
+            V_RK(1) = S;
+            for n = 1:N
+                V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
+            end
         end
-        Makeham_time_RK(j,i) = toc;
-    
+        Makeham_time_RK(j,i) = toc/repeats;
+        
         % Trapezoidal
         tic;
-        for n = 1:N
-            V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
+        for r=1:repeats
+            V_trap(1) = S;
+            for n = 1:N
+                V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
+            end
         end
-        Makeham_time_trap(j,i) = toc;
+        Makeham_time_trap(j,i) = toc/repeats;
     
         % Store reserve at t = 0 for each step size
         V0_euler(i) = V_euler(end);
@@ -411,6 +426,10 @@ sgtitle('CPU Time vs. Absolute Error');
 %%
 % Error v Step-size
 
+error_euler = abs(Gompertz_euler(j,:) - Gompertz_exact(j));
+error_RK = abs(Gompertz_RK(j,:) - Gompertz_exact(j));
+error_trap = abs(Gompertz_trap(j,:) - Gompertz_exact(j));
+
 figure;
 j = 3;
 subplot(1,2,1);
@@ -431,6 +450,11 @@ grid on;
 
 %Makeham Mortality
 %plotting
+% Makeham errors
+error_euler = abs(Makeham_euler(j,:) - Makeham_exact(j));
+error_RK = abs(Makeham_RK(j,:) - Makeham_exact(j));
+error_trap = abs(Makeham_trap(j,:) - Makeham_exact(j));
+
 subplot(1,2,2);
 hold on;
 
@@ -492,6 +516,7 @@ for k = 1:length(tolerances)
     fprintf('CPU Trapezoidal: %.6f seconds\n\n',time_trap);
 
 end
+Gompertz_comp_times = comp_times;
 
 %plot
 figure;
@@ -516,7 +541,7 @@ j = 3; % Age 70
 
 tolerances = [1000 100, 1, 0.01, 0.001];
 
-% Gompertz errors
+% Makeham errors
 error_euler = abs(Makeham_euler(j,:) - Makeham_exact(j));
 error_RK = abs(Makeham_RK(j,:) - Makeham_exact(j));
 error_trap = abs(Makeham_trap(j,:) - Makeham_exact(j));
@@ -554,7 +579,7 @@ for k = 1:length(tolerances)
     fprintf('CPU Trapezoidal: %.6f seconds\n\n',time_trap);
 
 end
-
+Makeham_comp_times = comp_times;
 %plot
 figure;
 hold on;
@@ -573,8 +598,51 @@ title('Tradeoff of Accuracy vs Computational Time under Makeham Mortality');
 legend('Euler','RK4','Trapezoidal');
 grid on;
 
-results_efficiency = table(tolerances', ...
-    comp_times(:,1), comp_times(:,2), comp_times(:,3), ...
+results_efficiency_mak = table(tolerances', ...
+    Makeham_comp_times(:,1), Makeham_comp_times(:,2), Makeham_comp_times(:,3), ...
     'VariableNames', {'Tolerance', 'Euler', 'RK4', 'Trapezoidal'});
 
-disp(results_efficiency);
+disp(results_efficiency_mak);
+
+results_efficiency_gomp = table(tolerances', ...
+    Gompertz_comp_times(:,1), Gompertz_comp_times(:,2), Gompertz_comp_times(:,3), ...
+    'VariableNames', {'Tolerance','Euler','RK4','Trapezoidal'});
+
+disp(results_efficiency_gomp );
+
+
+% Finding number of steps needed for each tolerance to investigate why CPU 
+% time increases between methods
+
+Numbersteps = NaN(length(tolerances),3); 
+%tol is rows, columns, 3 methods
+
+for k = 1:length(tolerances)
+    tol = tolerances(k);
+
+    % Find first N where error is small enough
+    Step_idx_euler = find(error_euler <= tol,1,'first');
+    Step_idx_RK = find(error_RK <= tol,1,'first');
+    Step_idx_trap = find(error_trap <= tol,1,'first');
+
+    if isempty(Step_idx_euler) == false
+        Numbersteps(k,1) = N_vals(Step_idx_euler);
+    end
+
+    if isempty(Stepidx_RK) == false
+        Numbersteps(k,2) = N_vals(Step_idx_RK);
+    end
+
+    if isempty(Step_idx_trap) == false
+        Numbersteps(k,3) = N_vals(Step_idx_trap);
+    end
+end
+
+% Display results
+results_steps = table(tolerances', ...
+    Numbersteps(:,1), ...
+    Numbersteps(:,2), ...
+    Numbersteps(:,3), ...
+    'VariableNames', {'Tolerance','Euler # of Steps','RK4 # of Steps','Trapezoidal # of Steps'});
+
+disp(results_steps);
