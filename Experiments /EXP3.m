@@ -116,6 +116,8 @@ plot(t, V_exact_makeham, 'LineWidth',2);
 plot(t, V_exact_gompertz, 'LineWidth',2);
 xlabel('Time (yrs)');
 ylabel('Reserve Amount');
+ylim([10000 30000]);
+xlim([0 3])
 title('Analytical Solutions for Mortality Laws in Thieles ODE');
 legend('Constant Mortality','Gompertz','Makeham','Location','best');
 grid on;
