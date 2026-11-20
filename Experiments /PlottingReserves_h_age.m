@@ -384,3 +384,46 @@ for j = 1:length(ages)
 end
 
 sgtitle('Absolute Error vs. Step Size');
+
+%%
+%stability as age and policy length and Issue age changes 
+
+% use same ages and T_vals
+% use same delta and mortality coefficients
+StabilityBound_Euler = zeros(length(ages), length(T_vals));
+StabilityBound_RK = zeros(length(ages), length(T_vals));
+
+for j = 1:length(ages)
+    x = ages(j);
+    for i = length(T_vals)
+        T = T_vals(i);
+        mu_T = B*c^(x+T);
+
+        StabilityBound_Euler(j,i) = 2/(delta + mu_T);
+        StabilityBound_RK(j,i)= 2.7853/(delta+mu_T);
+    end
+end
+
+figure; 
+
+subplot(1,2,1);
+plot(T_vals,StabilityBound_Euler','o-','LineWidth',1.5);
+xlabel('Policy Term (years)');
+ylabel('Maximum Step Size (years)');
+title('Euler Stability Bound');
+legend('Age 30','Age 40','Age 50','Age 60');
+grid on;
+
+subplot(1,2,2);
+plot(T_vals,StabilityBound_RK','o-','LineWidth',1.5);
+xlabel('Policy Term (years)');
+ylabel('Maximum Step Size (years)');
+title('RK4 Stability Bound');
+legend('Age 30','Age 40','Age 50','Age 60');
+grid on;
+
+sgtitle('Stability Bounds under Gompertz Mortality');
+
+
+
+
