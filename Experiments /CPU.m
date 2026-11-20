@@ -614,6 +614,7 @@ disp(results_efficiency_gomp );
 % Finding number of steps needed for each tolerance to investigate why CPU 
 % time increases between methods
 
+%creating a matrix with rows of tolerances and columns three methods
 Numbersteps = NaN(length(tolerances),3); 
 %tol is rows, columns, 3 methods
 
