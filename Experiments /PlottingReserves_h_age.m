@@ -28,6 +28,8 @@ Gompertz_exact = zeros(size(ages));
 %loop through policy starting age
 colors = lines(length(ages));
 figure;
+figure('Position',[100 100 1500 550]);
+subplot(1,2,1);
 hold on;
 for j = 1:length(ages)
     x = ages(j);
@@ -100,9 +102,9 @@ end
 
 xlabel('Absolute Step Size |h|');
 ylabel('Reserve at t = 0 ($)');
-ylim([-30000 350000])
-title('Numerical Reserves by Age under Gompertz Mortality');
-legend('Location','eastoutside');
+ylim([-30000 350000]);
+title('Gompertz Mortality');
+legend('Location','best');
 grid on;
     
 
@@ -132,7 +134,7 @@ Makeham_exact = zeros(size(ages));
 
 
 colors = lines(length(ages));
-figure;
+subplot(1,2,2);
 hold on;
 %loop through policy starting age
 for j = 1:length(ages)
@@ -204,10 +206,11 @@ end
 
 xlabel('Absolute Step Size |h|');
 ylabel('Reserve at t = 0 ($)');
-ylim([-30000 350000])
-title('Numerical Reserves by Age under Makeham Mortality');
-legend('Location','eastoutside');
+ylim([-30000 350000]);
+title('Makeham Mortality');
 grid on;
+
+sgtitle('Numerical Reserve Estimates vs. Step Size by Mortality Model');
 
 
 
