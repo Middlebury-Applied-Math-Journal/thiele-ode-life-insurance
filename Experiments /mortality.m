@@ -77,7 +77,7 @@ P = 2500;
 delta = 0.04;
 x = 30;
 
-% Seeting up Gompertz mortality parameters
+% Setting up Gompertz mortality parameters
 A = 0.00022;
 B = 2.7e-6;
 c = 1.124;
@@ -98,7 +98,7 @@ full_int_mak = @(s) I(s).*(P-S*mu(s));
 % Calculate analytical reserve at each time
 for n = 1:length(t)
     tn = t(n);
-    % Calculating the integral from xmin=tn to xmax=T
+    % Calculating the integral from tn to T
     integral_sol_mak = integral(full_int_mak,tn,T);
     V_exact_makeham(n) = (I(T)*S - integral_sol_mak)/I(tn);
 end
@@ -108,7 +108,8 @@ YR10 = find(t == 10,1);
 
 fprintf('Makeham reserve at year 10: %.10f\n',V_exact_makeham(YR10));
 
-%% Plot all three analytical solutions
+%% 
+% Plot three analytical solutions
 figure;
 plot(t, V_constant, 'LineWidth',2);
 hold on;
@@ -123,7 +124,8 @@ legend('Constant Mortality','Gompertz','Makeham','Location','best');
 grid on;
 hold off;
 
-%% Convergence Analysis 
+%% 
+% Convergence Analysis 
 
 %Define parameters
 T = 20; 
