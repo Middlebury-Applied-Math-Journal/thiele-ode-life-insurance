@@ -281,12 +281,12 @@ grid on;
     
 
 % Find reserve at year 10, indicated year of textbook. Same as 40 years old
-YR0 = find(t == 0,1);
-fprintf('Gompertz reserve at year 0: %.10f\n',Gompertz_exact(YR0));
+%YR0 = find(t == 0,1);
+%fprintf('Gompertz reserve at year 0: %.10f\n',Gompertz_exact(YR0));
 
-error_euler = abs(V0_euler - Gompertz_exact(YR0));
-error_RK = abs(V0_RK - Gompertz_exact(YR0));
-error_trap = abs(V0_trap - Gompertz_exact(YR0));
+error_gomp_euler = abs(Gompertz_euler - Gompertz_exact(:));
+error_gomp_RK = abs(Gompertz_RK - Gompertz_exact(:));
+error_gomp_trap = abs(Gompertz_trap - Gompertz_exact(:));
 
 %figure;
 
@@ -375,7 +375,7 @@ for j = 1:length(ages)
     I = @(t) exp(-delta*t -A*t - (B*c.^(x+t))/log(c));
     full_int_mak = @(s) I(s).*(P-S*mu(s));
     integral_sol_mak = integral(full_int_mak,0,T);
-    Makeham_exact(i) = (I(T)*S - integral_sol_mak)/I(0);
+    Makeham_exact(j) = (I(T)*S - integral_sol_mak)/I(0);
 
     plot(T./N_vals,V0_euler,'o-', ...
         'Color',colors(j,:),'LineWidth',1.5, ...
@@ -400,12 +400,12 @@ grid on;
 
 
 % Find reserve at year 10, indicated year of textbook. Same as 40 years old
-YR0 = find(t == 0,1);
-fprintf('Makeham reserve at year 0: %.10f\n',Makeham_exact(YR0));
+%YR0 = find(t == 0,1);
+%fprintf('Makeham reserve at year 0: %.10f\n',Makeham_exact(YR0));
 
-error_euler = abs(V0_euler - Makeham_exact(YR0));
-error_RK = abs(V0_RK - Makeham_exact(YR0));
-error_trap = abs(V0_trap - Makeham_exact(YR0));
+error_mak_euler = abs(Makeham_euler - Makeham_exact(:));
+error_mak_RK = abs(Makeham_RK - Makeham_exact(:));
+error_mak_trap = abs(Makeham_trap - Makeham_exact(:));
 
 %figure;
 
@@ -518,7 +518,7 @@ h_vals = T./N_vals;
 
 figure('Position',[100,100,1500,450]);
 
-% Constant Mortality - Left
+% Constant Mortality
 subplot(1,3,1);
 plot(h_vals,Constant_euler,'o-','LineWidth',1.5);
 hold on;
@@ -532,13 +532,15 @@ title('Constant Mortality');
 legend('Euler','RK4','Trapezoidal','Reference','Location','best');
 grid on;
 
-% Gompertz Mortality - Middle
+% Gompertz Mortality
 subplot(1,3,2);
 plot(h_vals,Gompertz_euler,'o-','LineWidth',1.5);
 hold on;
 plot(h_vals,Gompertz_RK,'s-','LineWidth',1.5);
 plot(h_vals,Gompertz_trap,'^-','LineWidth',1.5);
-yline(Gompertz_exact,'k--','LineWidth',1.5);
+yline(Gompertz_exact(j),'--', ...
+    'Color',colors(j,:), 'LineWidth',2.5, ...
+    'DisplayName',sprintf('Exact Solution at age %d',ages(j)));
 
 xlabel('Absolute Step Size |h|');
 ylabel('Reserve at t = 0 ($)');
@@ -546,13 +548,15 @@ title('Gompertz Mortality');
 legend('Euler','RK4','Trapezoidal','Reference','Location','best');
 grid on;
 
-% Makeham Mortality - Right
+% Makeham Mortality
 subplot(1,3,3);
 plot(h_vals,Makeham_euler,'o-','LineWidth',1.5);
 hold on;
 plot(h_vals,Makeham_RK,'s-','LineWidth',1.5);
 plot(h_vals,Makeham_trap,'^-','LineWidth',1.5);
-yline(Makeham_exact,'k--','LineWidth',1.5);
+yline(Makeham_exact(j),'--', ...
+    'Color',colors(j,:), 'LineWidth',2.5, ...
+    'DisplayName',sprintf('Exact Solution at age %d',ages(j)));
 
 xlabel('Absolute Step Size |h|');
 ylabel('Reserve at t = 0 ($)');
@@ -639,4 +643,140 @@ sgtitle('Comparison of Numerical Reserves Across Mortality Models');
 
 
 
+%% Comparison of Accuracy and Stability Restrictions
 
+% Parameters
+T = 20;
+x = 90;
+delta = 0.04;
+P = 2500;
+S = 100000;
+
+% Gompertz mortality
+B = 2.7e-6;
+c = 1.124;
+mu = @(t) B*c.^(x+t);
+
+% Error tolerances
+tolerances = [1000, 100, 1, 0.01, 0.001];
+
+% Step counts for accuracy experiment
+N_accuracy = [1, 2, 4, 10, 20, 40, 80, 100, ...
+              200, 400, 1000, 2000, 10000, 100000];
+
+h_accuracy = T./N_accuracy;
+
+% Calculate reference reserve at t = 0
+I = @(t) exp(-delta*t - (B*c.^(x+t))/log(c));
+full_int_gomp = @(s) I(s).*(P-S*mu(s));
+
+V_exact = (I(T)*S - integral(full_int_gomp,0,T))/I(0);
+
+% Initialize error arrays
+error_euler = zeros(size(N_accuracy));
+error_RK = zeros(size(N_accuracy));
+error_trap = zeros(size(N_accuracy));
+
+% Calculate reserves for each step size
+for i = 1:length(N_accuracy)
+    N = N_accuracy(i);
+    h = -T/N;
+    t = linspace(T,0,N+1);
+
+    V_euler = zeros(1,N+1);
+    V_RK = zeros(1,N+1);
+    V_trap = zeros(1,N+1);
+
+    % Terminal conditions
+    V_euler(1) = S;
+    V_RK(1) = S;
+    V_trap(1) = S;
+
+    % Solve using numerical methods
+    for n = 1:N
+        V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,mu);
+
+        V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
+
+        V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,mu);
+
+    end
+
+    % Calculate errors
+    error_euler(i) = abs(V_euler(end)-V_exact);
+    error_RK(i) = abs(V_RK(end)-V_exact);
+    error_trap(i) = abs(V_trap(end)-V_exact);
+
+end
+
+% Initialize qualifying step sizes
+h_accuracy_euler = NaN(size(tolerances));
+h_accuracy_RK = NaN(size(tolerances));
+h_accuracy_trap = NaN(size(tolerances));
+
+% Find largest step size for each tolerance
+for j = 1:length(tolerances)
+    idx = error_euler <= tolerances(j);
+    if any(idx)
+        h_accuracy_euler(j) = max(h_accuracy(idx));
+    end
+    idx = error_RK <= tolerances(j);
+    if any(idx)
+        h_accuracy_RK(j) = max(h_accuracy(idx));
+    end
+    idx = error_trap <= tolerances(j);
+    if any(idx)
+        h_accuracy_trap(j) = max(h_accuracy(idx));
+    end
+end
+
+% Calculate minimum local stability bounds
+mu_T = mu(T);
+
+h_stability_euler = 2/(delta + mu_T);
+h_stability_RK = 2.7853/(delta + mu_T);
+
+% Display results in table
+h_accuracy_tbl = table(tolerances(:), ...
+    h_accuracy_euler(:), ...
+    h_accuracy_RK(:), ...
+    h_accuracy_trap(:), ...
+    'VariableNames', ...
+    {'Tolerance','Euler','RK4','Trapezoidal'});
+
+disp(results);
+
+fprintf('Euler stability bound: %.4f years\n', ...
+    h_stability_euler);
+
+fprintf('RK4 stability bound: %.4f years\n', ...
+    h_stability_RK);
+
+% Plot results
+figure;
+
+loglog(tolerances,h_accuracy_euler,'b-o', ...
+    'LineWidth',1.5);
+hold on;
+
+loglog(tolerances,h_accuracy_RK,'r-s', ...
+    'LineWidth',1.5);
+
+loglog(tolerances,h_accuracy_trap,'^-', ...
+    'Color',[0.9290 0.6940 0.1250], ...
+    'LineWidth',1.5);
+
+yline(h_stability_euler,'b--','LineWidth',1.5);
+yline(h_stability_RK,'r--','LineWidth',1.5);
+
+xlabel('Error Tolerance ($)');
+ylabel('Maximum Qualifying Step Size |h| (years)');
+
+title(sprintf('Accuracy vs Stability: Gompertz, Age %d',x));
+
+legend('Euler','RK4','Trapezoidal', ...
+       'Euler Stability Bound','RK4 Stability Bound', ...
+       'Location','best');
+
+grid on;
+hold off;

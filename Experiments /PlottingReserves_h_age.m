@@ -349,7 +349,6 @@ for j = 1:length(ages)
 end
 
 
-
 % Makeham mortality
 for j = 1:length(ages)
     
