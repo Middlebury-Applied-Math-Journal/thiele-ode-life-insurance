@@ -196,3 +196,66 @@ methods = {'Euler'; 'RK4'; 'Trapezoidal'};
 LowerBounded_stability_results = table(methods, ...
     [best_h_euler; best_h_RK; best_h_trap], [hmax_euler; hmax_RK; hmax_trap], 'VariableNames', {'Method', 'Largest h before unreasonable reserves', 'Stability bound'});
 disp(LowerBounded_stability_results);
+
+%%
+%Now we can plot the reserves under this increased mortality model to
+%understadn what happens when the stability bounds are exceeded
+
+%we will start with a h value under the stability bounds and increase it
+N_plotVals = [40, 10, 5, 4, 3];
+h_plotVals = T./N_plotVals;
+
+% create time array
+time = linspace(T,0,1000);
+
+figure;
+
+for i = 1:length(N_plotVals)
+    %find N value index in order to calculate corresponding h value 
+    N = N_plotVals(i);
+    h = -T/N;
+    t = linspace(T,0,N+1);
+
+    % prealocate reserve arrays
+    V_euler = zeros(1,N+1);
+    V_RK = zeros(1,N+1);
+    V_trap = zeros(1,N+1);
+
+    % Set up the first term as the terminal condition
+    V_euler(1) = S;
+    V_RK(1) = S;
+    V_trap(1) = S;
+
+    % Solve for all numerical methods
+    for n = 1:N
+        V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,test_mu);
+        V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,test_mu);
+        V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,test_mu);
+    end
+
+    % Plot reserves in subplot 
+    subplot(2,2,i);
+    hold on;
+
+    %first plot exact solution at corresponding times
+    plot(time,V_exact_constant(time),'k--','LineWidth',2);
+
+    plot(t,V_euler,'b-O','LineWidth',1.5);
+    plot(t,V_RK,'r-O','LineWidth',1.5);
+    plot(t,V_trap,'g-O','LineWidth',1.5, ...
+        'Color',[0.929 0.694 0.125]);
+
+    xlabel('Time since Policy has Started (years)');
+    ylabel('Reserve Value in dollars');
+    title(sprintf('Step Size h = %.3f',abs(h)));
+
+    legend('Exact','Euler','RK4','Trapezoidal', ...
+        'Location','best');
+
+    %set(gca,'XDir','reverse');
+    grid on;
+    hold off;
+
+end
+
+sgtitle('Reserve Values under Constant Mortality as Stability Bounds are Crossed');
