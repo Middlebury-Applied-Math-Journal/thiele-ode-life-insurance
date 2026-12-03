@@ -125,7 +125,7 @@ fprintf('Euler stability bound %.4f years\n', hmax_euler); % 40 years
 fprintf('RK4 stability bound: %.4f years\n', hmax_RK); % 55.7 years
 
 %rerun same exp w new mrtality defined 
-N_vals = 400:-1:5; 
+N_vals = 400:-1:1; 
 h_vals = T./N_vals; 
 % ^ moving backwards, gradually increasing stepsizes as N decreases
 
@@ -202,9 +202,11 @@ disp(LowerBounded_stability_results);
 %understadn what happens when the stability bounds are exceeded
 
 %we will start with a h value under the stability bounds and increase it
+inc_mu= 0.6;
+test_mu = @(t) inc_mu;
+
 N_plotVals = [40, 10, 5, 4, 3];
 h_plotVals = T./N_plotVals;
-
 % create time array
 time = linspace(T,0,1000);
 
@@ -240,10 +242,9 @@ for i = 1:length(N_plotVals)
     %first plot exact solution at corresponding times
     plot(time,V_exact_constant(time),'k--','LineWidth',2);
 
-    plot(t,V_euler,'b-O','LineWidth',1.5);
-    plot(t,V_RK,'r-O','LineWidth',1.5);
-    plot(t,V_trap,'g-O','LineWidth',1.5, ...
-        'Color',[0.929 0.694 0.125]);
+    plot(t,V_euler,'b-o','LineWidth',1.5);
+    plot(t,V_RK,'r-o','LineWidth',1.5);
+    plot(t,V_trap,'-o','LineWidth',1.5);
 
     xlabel('Time since Policy has Started (years)');
     ylabel('Reserve Value in dollars');
@@ -259,3 +260,111 @@ for i = 1:length(N_plotVals)
 end
 
 sgtitle('Reserve Values under Constant Mortality as Stability Bounds are Crossed');
+%%
+%Creating initial estimated reserves error chart
+%
+% Now we will increase mortality behavior so stability bounds are lower
+% (aka so we can exceed the bounds later)
+mu_inc = 0.6;
+increased_mu = @(t) mu_inc;
+% Setting up constant mortality exact solution
+a= delta + mu_inc;
+b= P- mu_inc*S;
+% Creating exact reserve
+V_exact_constant = @(t) -b/a + (S + b/a)*exp(a*(t-T));
+
+%stability conditions
+hmax_euler = 2/abs(delta + mu_inc);
+hmax_RK = 2.7853/abs(delta + mu_inc);
+hmax_trap = inf;
+
+
+%rerun same exp w new mortality defined 
+N_vals = 400:-1:1; 
+h_vals = T./N_vals; 
+% ^ moving backwards, gradually increasing stepsizes as N decreases
+
+%preallocating error arrays
+T0error_euler = zeros(size(N_vals));
+T0error_RK = zeros(size(N_vals));
+T0error_trap = zeros(size(N_vals));
+
+%preallocating reserve estimates
+V0_euler = zeros(size(N_vals));
+V0_RK = zeros(size(N_vals));
+V0_trap = zeros(size(N_vals));
+
+for i = 1:length(N_vals)
+    N = N_vals(i);
+    h = -T/N;
+    t = linspace(T,0,N+1);
+
+    % Initialize the reserves
+    V_euler = zeros(1,N+1);
+    V_RK = zeros(1,N+1);
+    V_trap = zeros(1,N+1);
+
+    % creating first entry of array as terminal condition
+    V_euler(1) = S;
+    V_RK(1) = S;
+    V_trap(1) = S;
+
+    % Solve using numerical methods backwards
+    for n = 1:N
+        V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h,delta,P,S,increased_mu);
+        V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,increased_mu);
+        V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h,delta,P,S,increased_mu);
+    end
+    
+    %calculate and record exact reserve at time t
+    V_exact = V_exact_constant(t);
+
+    %Then find max error for each method across the policy term length
+    T0error_euler(i) = abs(V_euler(end)- V_exact(end));
+    T0error_RK(i) = abs(V_RK(end)- V_exact(end));
+    T0error_trap(i) = abs(V_trap(end)- V_exact(end));
+
+    %
+    V0_euler(i) = V_euler(end);
+    V0_RK(i) = V_RK(end);
+    V0_trap(i) = V_trap(end);
+end
+
+
+%impose tolerance for 'reasonable' reserves
+tol = 0.01*S; %we'll say 1% of death benefit
+
+best_h_euler = NaN;
+best_h_RK = NaN;
+best_h_trap = NaN;
+
+% Find last spot (index) where error is small lower then the tolerance
+idx_euler = find(T0error_euler <= tol,1,'last');
+idx_RK = find(T0error_RK <= tol,1,'last');
+idx_trap = find(T0error_trap <= tol,1,'last');
+
+if isempty(idx_euler) == false
+    best_h_euler = max(h_vals(idx_euler));
+end
+
+if isempty(idx_RK) == false
+    best_h_RK = max(h_vals(idx_RK));
+end
+
+if isempty(idx_trap) == false
+    best_h_trap = max(h_vals(idx_trap));
+end
+
+%Create chart with maximum h, and the intended h bound for each method
+%set methods as rows and values as columns
+stable_euler = h_vals <= hmax_euler;
+stable_RK = h_vals <= hmax_RK;
+T0_stability_results = table(h_vals', ...
+    T0error_euler', ...
+    T0error_RK', ...
+    T0error_trap', ...
+    stable_euler', stable_RK', ...
+    'VariableNames', {'Step Size', ...
+    'Euler Error', 'RK4 Error', 'Trapezoidal Error', ...
+    'Euler Stable', 'RK4 Stable'});
+disp(T0_stability_results);
