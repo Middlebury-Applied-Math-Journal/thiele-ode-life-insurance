@@ -205,7 +205,7 @@ disp(LowerBounded_stability_results);
 inc_mu= 0.6;
 test_mu = @(t) inc_mu;
 
-N_plotVals = [40, 10, 5, 4, 3];
+N_plotVals = [40, 20, 10, 5, 4, 3];
 h_plotVals = T./N_plotVals;
 % create time array
 time = linspace(T,0,1000);
@@ -236,7 +236,7 @@ for i = 1:length(N_plotVals)
     end
 
     % Plot reserves in subplot 
-    subplot(2,2,i);
+    subplot(3,2,i);
     hold on;
 
     %first plot exact solution at corresponding times

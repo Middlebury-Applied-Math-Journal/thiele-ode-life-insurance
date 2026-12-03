@@ -262,7 +262,7 @@ end
 sgtitle('Reserve Values under Constant Mortality as Stability Bounds are Crossed');
 %%
 %Creating initial estimated reserves error chart
-%%
+%
 % Now we will increase mortality behavior so stability bounds are lower
 % (aka so we can exceed the bounds later)
 mu_inc = 0.6;
