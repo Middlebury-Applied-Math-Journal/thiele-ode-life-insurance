@@ -205,7 +205,8 @@ disp(LowerBounded_stability_results);
 inc_mu= 0.6;
 test_mu = @(t) inc_mu;
 
-N_plotVals = [40, 20, 10, 5, 4, 3];
+%N_plotVals = [40, 20, 10, 5, 4, 3];
+N_plotVals= [40, 5, 4];
 h_plotVals = T./N_plotVals;
 % create time array
 time = linspace(T,0,1000);
@@ -236,7 +237,7 @@ for i = 1:length(N_plotVals)
     end
 
     % Plot reserves in subplot 
-    subplot(3,2,i);
+    subplot(3,1,i);
     hold on;
 
     %first plot exact solution at corresponding times
@@ -247,7 +248,7 @@ for i = 1:length(N_plotVals)
     plot(t,V_trap,'-o','LineWidth',1.5);
 
     xlabel('Time since Policy has Started (years)');
-    ylabel('Reserve Value in dollars');
+    ylabel('Reserve Value ($)');
     title(sprintf('Step Size h = %.3f',abs(h)));
 
     legend('Exact','Euler','RK4','Trapezoidal', ...
@@ -259,7 +260,7 @@ for i = 1:length(N_plotVals)
 
 end
 
-sgtitle('Reserve Values under Constant Mortality as Stability Bounds are Crossed');
+sgtitle('Reserve Values under Constant Mortality as Step Size is Increased');
 %%
 %Creating initial estimated reserves error chart
 %

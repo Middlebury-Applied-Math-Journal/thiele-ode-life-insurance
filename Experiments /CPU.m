@@ -282,7 +282,7 @@ mu = @(t) mu_const;
 
 
 %creating timegrid
-N_vals = [10, 100, 200, 400,1000,2000,10000, 100000];
+N_vals = [10, 100, 200, 400, 1000, 2000, 10000, 100000];
 
 %preallocte reserve arrays
 V0_euler = zeros(size(N_vals));
