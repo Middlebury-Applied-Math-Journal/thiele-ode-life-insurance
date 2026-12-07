@@ -11,10 +11,15 @@ delta = 0.04;
 T = 20;
 x = 30;
 
+%Gompertz mortality standard values
+B = 2.7e-6;
+c = 1.124;
+
+
 % Mortality parameters
 mu_const = 0.01;
 mu = @(t) mu_const;
-
+%%
 
 % Setting up constant mortality exact solution
 a= delta + mu_const;
@@ -369,3 +374,52 @@ T0_stability_results = table(h_vals', ...
     'Euler Error', 'RK4 Error', 'Trapezoidal Error', ...
     'Euler Stable', 'RK4 Stable'});
 disp(T0_stability_results);
+
+%%
+%Add other motality models for quick discussion
+ages = [30 50 70 90];
+
+t=linspace(0, T,1000);
+coloredLines = lines(length(ages));
+%plottting
+figure;
+
+subplot(1,2,1);
+hold on; 
+% ^keeps previous age curve, stops MATLAB from replacing and only having last age
+
+for i = 1:length(ages)
+    x=ages(i);
+    mu_t = B*c.^(x+t);
+    hmax_euler = 2./(delta + mu_t);
+    plot(t, hmax_euler, 'Color', ...
+        coloredLines(i,:), 'LineWidth', 1.5, ...
+        'DisplayName' , sprintf('Age %d', x));
+end
+
+xlabel('Time since policy was Issued (Years)')
+ylabel('Step Size Bound (Years)')
+ylim([0,75]);
+title('Euler Method Stability Bounds')
+legend('Location', 'best');
+grid on;
+
+subplot(1,2,2);
+hold on; 
+for i = 1:length(ages)
+    x= ages(i);
+    mu_t = B*c.^(x+t);
+    hmax_RK = 2.7853./(delta + mu_t);
+    plot(t, hmax_RK, 'Color', ...
+        coloredLines(i,:), 'LineWidth', 1.5, ...
+        'DisplayName' , sprintf('Age %d', x));
+end
+
+xlabel('Time since policy was Issued (Years)')
+ylabel('Step Size Bound (Years)')
+ylim([0,75]);
+title('RK4 Method Stability Bounds')
+legend('Location', 'best');
+grid on;
+
+sgtitle('Stability Bounds under Gompertz Age-dependent Mortality Model')

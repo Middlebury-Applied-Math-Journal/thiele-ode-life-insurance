@@ -11,10 +11,15 @@ delta = 0.04;
 T = 20;
 x = 30;
 
+%Gompertz mortality standard values
+B = 2.7e-6;
+c = 1.124;
+
+
 % Mortality parameters
 mu_const = 0.01;
 mu = @(t) mu_const;
-
+%%
 
 % Setting up constant mortality exact solution
 a= delta + mu_const;
@@ -248,7 +253,7 @@ for i = 1:length(N_plotVals)
     plot(t,V_trap,'-o','LineWidth',1.5);
 
     xlabel('Time since Policy has Started (years)');
-    ylabel('Reserve Value in dollars');
+    ylabel('Reserve Value ($)');
     title(sprintf('Step Size h = %.3f',abs(h)));
 
     legend('Exact','Euler','RK4','Trapezoidal', ...
@@ -260,7 +265,7 @@ for i = 1:length(N_plotVals)
 
 end
 
-sgtitle('Reserve Values under Constant Mortality as Stability Bounds are Crossed');
+sgtitle('Reserve Values under Constant Mortality as Step Size is Increased');
 %%
 %Creating initial estimated reserves error chart
 %
@@ -369,3 +374,16 @@ T0_stability_results = table(h_vals', ...
     'Euler Error', 'RK4 Error', 'Trapezoidal Error', ...
     'Euler Stable', 'RK4 Stable'});
 disp(T0_stability_results);
+
+%%
+%Add other motality models for quick discussion
+ages = [30 50 70 90];
+
+t=linspace(0, T,1000);
+
+%plottting
+figure;
+subplot(1,2,1);
+for i = 1:length(ages)
+    x=ages(i);
+    mu_t = B*
