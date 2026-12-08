@@ -70,8 +70,12 @@ MakehamReserve_results = table(ages', Makeham_RK(:,1), ...
     Makeham_RK(:,2),Makeham_RK(:,3),Makeham_RK(:,1), ...
     'VariableNames', {'Issue Age', '10 years', '20 years', '30 years', '40 years'});
 disp(MakehamReserve_results)
-disp(Gompertz_RK);
-disp(Makeham_RK);
+
+GompertzReserve_results = table(ages', Gompertz_RK(:,1), ...
+    Gompertz_RK(:,2),Gompertz_RK(:,3),Gompertz_RK(:,1), ...
+    'VariableNames', {'Issue Age', '10 years', '20 years', '30 years', '40 years'});
+disp(GompertzReserve_results)
+
 
 %plot these results 
 figure;
@@ -115,7 +119,7 @@ ylim([-30000 50000]);
 grid on;
 hold off;
 
-sgtitle('Reserve Values with varying Issue Age and Policy Term')
+sgtitle('Reserve Values with Varying Issue Age and Policy Term')
 %%
 %Makeham Mortality
 
