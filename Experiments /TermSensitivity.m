@@ -2,77 +2,115 @@ clc;
 close all;
 addpath('../SRC');
 %%
-%Gompertz Mortality
-
-%list of policy ages we will loops thorugh
-T_vals =[10, 20, 30, 40]; 
-%defining age. held constant
-ages = [30 40 50 60];
-delta = 0.04;
+%Parameters 
 P = 2500; 
-S= 100000; 
+S = 100000;
+delta = 0.04; 
 
+%list of policy terms we will loops thorugh
+T_vals =[10, 20, 30, 40]; 
+%defining issue ages 
+ages = [30 40 50 60];
+
+%mortality params
+A = 0.00022;
 B = 2.7e-6;
 c = 1.124;
 
-% constant h
-h_val = -0.5;
+%%
+%Choose one method to compare how 
+%reserves behave under different moryality assumptions 
+% We will choose a desired h that the method 
+% will perform under high accuracy
+h_val = 0.01; %taken from our results from the previous sections
 
 %mortality fxn 
-mu = @(t) B*c.^(x+t);
+mu_gomp = @(t) B*c.^(x+t);
+mu_mak = @(t) A+B*c.^(x+t);
 
-%define matrix to save values 
-Gompertz_euler = zeros(length(ages), length(T_vals));
+%initializing reserve value arrays
 Gompertz_RK = zeros(length(ages), length(T_vals));
-Gompertz_trap = zeros(length(ages), length(T_vals));
-Gompertz_exact = zeros(length(ages), length(T_vals));
+Makeham_RK = zeros(length(ages), length(T_vals));
 
-%loop through policy lengths
+%loop through ages to achieve all  lengths
 for j = 1:length(ages)
     x=ages(j);
     %mortality fxn changes with age so needs to be in loop
-    mu = @(t) B*c.^(x+t);
+    mu_gomp = @(t) B*c.^(x+t);
+    mu_mak = @(t) A+B*c.^(x+t);
+
     for i = 1:length(T_vals)
         T = T_vals(i);
         N=T/abs(h_val);
         t= linspace(T,0, N+1);
         
         %initializing
-        V_euler = zeros(1, N+1);
-        V_RK = zeros(1, N+1);
-        V_trap = zeros(1, N+1);
+        V_gomp= zeros(1, N+1);
+        V_mak = zeros(1, N+1);
         
         %terminal condition array
-        V_euler(1) = S;
-        V_RK(1) = S;
-        V_trap(1) = S;
+        V_gomp(1) = S;
+        V_mak(1) = S;
         
         % Solve using numerical methods
         for n = 1:N
-            V_euler(n+1) = my_Euler_thiele(t(n),V_euler(n),h_val,delta,P,S,mu);
-            V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h_val,delta,P,S,mu);
-            V_trap(n+1) = my_trapezoidal_thiele(t(n),V_trap(n),h_val,delta,P,S,mu);
+            V_gomp(n+1) = my_RK_thiele(t(n),V_gomp(n),-h_val,delta,P,S,mu_gomp);
+            V_mak(n+1) = my_RK_thiele(t(n),V_mak(n),-h_val,delta,P,S,mu_mak);
         end
     
-        %save results
-        Gompertz_euler(j,i) = V_euler(end);
-        Gompertz_RK(j,i) = V_RK(end);
-        Gompertz_trap(j,i) = V_trap(end);
-    
-        %calculate refrence solution for Gompertz
-        I = @(t) exp(-delta*t - (B*c.^(x+t))/log(c));
-        full_int_gomp = @(s) I(s).*(P-S*mu(s));
-        integral_sol_gomp = integral(full_int_gomp,0,T);
-        Gompertz_exact(j,i) = (I(T)*S - integral_sol_gomp)/I(0);
+        %save results at V(0) when policy was issued
+        Gompertz_RK(j,i) = V_gomp(end);
+        Makeham_RK(j,i) = V_mak(end);
+   
     end
 end
 
-%calculating errors
-Gomp_error_euler = abs(Gompertz_euler - Gompertz_exact);
-Gomp_error_RK = abs(Gompertz_RK - Gompertz_exact);
-Gomp_error_trap = abs(Gompertz_trap - Gompertz_exact);
+disp(Gompertz_RK);
+disp(Makeham_RK);
 
+%plot these results 
+figure;
+colors = lines(length(T_vals));
 
+% Gompertz
+subplot(1,2,1);
+hold on;
+
+for i = 1:length(T_vals)
+    plot(ages,Gompertz_RK(:,i),'-o', ...
+        'Color',colors(i,:), ...
+        'LineWidth',1.5, ...
+        'DisplayName',sprintf('Term Length: %d years',T_vals(i)));
+end
+
+xlabel('Issue Age (Years)');
+ylabel('Initial Reserve Value ($)');
+title('Gompertz Mortality');
+legend('Location','best');
+ylim([-30000 50000]);
+grid on;
+hold off;
+
+% Makeham
+subplot(1,2,2);
+hold on;
+
+for i = 1:length(T_vals)
+    plot(ages,Makeham_RK(:,i),'-o', ...
+        'Color',colors(i,:), ...
+        'LineWidth',1.5, ...
+        'DisplayName',sprintf('Term Length: %d years',T_vals(i)));
+end
+
+xlabel('Issue Age (Years)');
+ylabel('Initial Reserve Value ($)');
+title('Makeham Mortality');
+legend('Location','best');
+ylim([-30000 50000]);
+grid on;
+hold off;
+
+sgtitle('Reserve Values with varying Issue Age and Policy Term')
 %%
 %Makeham Mortality
 
