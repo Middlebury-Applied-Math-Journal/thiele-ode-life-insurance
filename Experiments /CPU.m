@@ -309,7 +309,7 @@ for i = 1:length(N_vals)
     V_trap(1) = S;
     
     % Solve using numerical methods averaging over 100 repeated simulations
-    repeats = 100;
+    repeats = 500;
     tic;
     for r=1:repeats
         V_euler(1) = S;

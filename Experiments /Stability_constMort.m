@@ -72,14 +72,14 @@ for i = 1:length(N_vals)
     V_exact = V_exact_constant(t);
 
     %Then find max error for each method across the policy term length
-    error_euler(i) = max(abs(V_euler- V_exact));
-    error_RK(i) = max(abs(V_RK- V_exact));
-    error_trap(i) = max(abs(V_trap- V_exact));
+    error_euler(i) = max(abs(V_euler- V_exact)./abs(V_exact));
+    error_RK(i) = max(abs(V_RK- V_exact)./abs(V_exact));
+    error_trap(i) = max(abs(V_trap- V_exact)./abs(V_exact));
 end
 
 
 %impose tolerance for 'reasonable' reserves
-tol = 0.01*S; %we'll say 1% of death benefit
+tol = 0.05; %we'll say 1% of death benefit
 
 best_h_euler = NaN;
 best_h_RK = NaN;
@@ -113,7 +113,7 @@ disp(stability_results);
 %%
 % Now we will increase mortality behavior so stability bounds are lower
 % (aka so we can exceed the bounds later)
-mu_inc = 0.5;
+mu_inc = 0.6;
 increased_mu = @(t) mu_inc;
 % Setting up constant mortality exact solution
 a= delta + mu_inc;
@@ -165,14 +165,14 @@ for i = 1:length(N_vals)
     V_exact = V_exact_constant(t);
 
     %Then find max error for each method across the policy term length
-    error_euler(i) = max(abs(V_euler- V_exact));
-    error_RK(i) = max(abs(V_RK- V_exact));
-    error_trap(i) = max(abs(V_trap- V_exact));
+    error_euler(i) = max(abs(V_euler- V_exact)./abs(V_exact));
+    error_RK(i) = max(abs(V_RK- V_exact)./abs(V_exact));
+    error_trap(i) = max(abs(V_trap- V_exact)./abs(V_exact));
 end
 
 
 %impose tolerance for 'reasonable' reserves
-tol = 0.01*S; %we'll say 1% of death benefit
+tol = 0.05; %we'll say 1% of death benefit
 
 best_h_euler = NaN;
 best_h_RK = NaN;
@@ -338,7 +338,7 @@ end
 
 
 %impose tolerance for 'reasonable' reserves
-tol = 0.01*S; %we'll say 1% of death benefit
+tol = 0.05; %we'll say 1% of death benefit
 
 best_h_euler = NaN;
 best_h_RK = NaN;

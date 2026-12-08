@@ -72,14 +72,14 @@ for i = 1:length(N_vals)
     V_exact = V_exact_constant(t);
 
     %Then find max error for each method across the policy term length
-    error_euler(i) = max(abs(V_euler- V_exact));
-    error_RK(i) = max(abs(V_RK- V_exact));
-    error_trap(i) = max(abs(V_trap- V_exact));
+    error_euler(i) = max(abs(V_euler- V_exact)./abs(V_exact));
+    error_RK(i) = max(abs(V_RK- V_exact)./abs(V_exact));
+    error_trap(i) = max(abs(V_trap- V_exact)./abs(V_exact));
 end
 
 
 %impose tolerance for 'reasonable' reserves
-tol = 0.01*S; %we'll say 1% of death benefit
+tol = 0.05; %we'll say 1% of death benefit
 
 best_h_euler = NaN;
 best_h_RK = NaN;
@@ -165,14 +165,14 @@ for i = 1:length(N_vals)
     V_exact = V_exact_constant(t);
 
     %Then find max error for each method across the policy term length
-    error_euler(i) = max(abs(V_euler- V_exact));
-    error_RK(i) = max(abs(V_RK- V_exact));
-    error_trap(i) = max(abs(V_trap- V_exact));
+    error_euler(i) = max(abs(V_euler- V_exact)./abs(V_exact));
+    error_RK(i) = max(abs(V_RK- V_exact)./abs(V_exact));
+    error_trap(i) = max(abs(V_trap- V_exact)./abs(V_exact));
 end
 
 
 %impose tolerance for 'reasonable' reserves
-tol = 0.01*S; %we'll say 1% of death benefit
+tol = 0.05; %we'll say 1% of death benefit
 
 best_h_euler = NaN;
 best_h_RK = NaN;
@@ -380,10 +380,46 @@ disp(T0_stability_results);
 ages = [30 50 70 90];
 
 t=linspace(0, T,1000);
-
+coloredLines = lines(length(ages));
 %plottting
 figure;
+
 subplot(1,2,1);
+hold on; 
+% ^keeps previous age curve, stops MATLAB from replacing and only having last age
+
 for i = 1:length(ages)
     x=ages(i);
-    mu_t = B*
+    mu_t = B*c.^(x+t);
+    hmax_euler = 2./(delta + mu_t);
+    plot(t, hmax_euler, 'Color', ...
+        coloredLines(i,:), 'LineWidth', 1.5, ...
+        'DisplayName' , sprintf('Age %d', x));
+end
+
+xlabel('Time since policy was Issued (Years)')
+ylabel('Step Size Bound (Years)')
+ylim([0,75]);
+title('Euler Method Stability Bounds')
+legend('Location', 'best');
+grid on;
+
+subplot(1,2,2);
+hold on; 
+for i = 1:length(ages)
+    x= ages(i);
+    mu_t = B*c.^(x+t);
+    hmax_RK = 2.7853./(delta + mu_t);
+    plot(t, hmax_RK, 'Color', ...
+        coloredLines(i,:), 'LineWidth', 1.5, ...
+        'DisplayName' , sprintf('Age %d', x));
+end
+
+xlabel('Time since policy was Issued (Years)')
+ylabel('Step Size Bound (Years)')
+ylim([0,75]);
+title('RK4 Method Stability Bounds')
+legend('Location', 'best');
+grid on;
+
+sgtitle('Stability Bounds under Gompertz Age-dependent Mortality Model')
