@@ -65,8 +65,57 @@ for j = 1:length(ages)
     end
 end
 
+%create tables of results 
+MakehamReserve_results = table(ages', Makeham_RK(:,1), ...
+    Makeham_RK(:,2),Makeham_RK(:,3),Makeham_RK(:,1), ...
+    )
 
+disp(Gompertz_RK);
+disp(Makeham_RK);
 
+%plot these results 
+figure;
+colors = lines(length(T_vals));
+
+% Gompertz
+subplot(1,2,1);
+hold on;
+
+for i = 1:length(T_vals)
+    plot(ages,Gompertz_RK(:,i),'-o', ...
+        'Color',colors(i,:), ...
+        'LineWidth',1.5, ...
+        'DisplayName',sprintf('Term Length: %d years',T_vals(i)));
+end
+
+xlabel('Issue Age (Years)');
+ylabel('Initial Reserve Value ($)');
+title('Gompertz Mortality');
+legend('Location','best');
+ylim([-30000 50000]);
+grid on;
+hold off;
+
+% Makeham
+subplot(1,2,2);
+hold on;
+
+for i = 1:length(T_vals)
+    plot(ages,Makeham_RK(:,i),'-o', ...
+        'Color',colors(i,:), ...
+        'LineWidth',1.5, ...
+        'DisplayName',sprintf('Term Length: %d years',T_vals(i)));
+end
+
+xlabel('Issue Age (Years)');
+ylabel('Initial Reserve Value ($)');
+title('Makeham Mortality');
+legend('Location','best');
+ylim([-30000 50000]);
+grid on;
+hold off;
+
+sgtitle('Reserve Values with varying Issue Age and Policy Term')
 %%
 %Makeham Mortality
 

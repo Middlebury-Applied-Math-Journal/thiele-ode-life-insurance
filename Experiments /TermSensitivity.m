@@ -65,6 +65,11 @@ for j = 1:length(ages)
     end
 end
 
+%create tables of results 
+MakehamReserve_results = table(ages', Makeham_RK(:,1), ...
+    Makeham_RK(:,2),Makeham_RK(:,3),Makeham_RK(:,1), ...
+    'VariableNames', {'Issue Age', '10 years', '20 years', '30 years', '40 years'});
+disp(MakehamReserve_results)
 disp(Gompertz_RK);
 disp(Makeham_RK);
 
