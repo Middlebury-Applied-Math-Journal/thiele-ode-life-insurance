@@ -126,7 +126,6 @@ sgtitle('Reserve Values with Varying Issue Age and Policy Term')
 T=20; 
 h_val = 0.01;
 N= T/h_val;
-h=T/N;
 t=linspace(T,0,N+1);
 
 Gompertz_reserves = zeros(length(ages), N+1);
@@ -149,8 +148,8 @@ for j = 1:length(ages)
 
     % Solve numerically using RK4 (because most accurate method)
     for n = 1:N
-        V_gomp(n+1) = my_RK_thiele(t(n),V_gomp(n),-h,delta,P,S,mu_gomp);
-        V_mak(n+1) = my_RK_thiele(t(n),V_mak(n),-h,delta,P,S,mu_mak);
+        V_gomp(n+1) = my_RK_thiele(t(n),V_gomp(n),-h_val,delta,P,S,mu_gomp);
+        V_mak(n+1) = my_RK_thiele(t(n),V_mak(n),-h_val,delta,P,S,mu_mak);
 
     end
     % Save reserves along all ages and step sizes 
@@ -162,16 +161,17 @@ end
 %use a subplot
 figure;
 colors = lines(length(ages));
+line_styles = {':','--', '-', '-.'};
 
 % Gompertz
 subplot(1,2,1);
 hold on;
 
 for i = 1:length(ages)
-    plot(t,Gompertz_reserves(i,:),'-o', ...
+    plot(t,Gompertz_reserves(i,:),'LineStyle', line_styles{i}, ...
         'Color',colors(i,:), ...
         'LineWidth',1.5, ...
-        'DisplayName',sprintf('Issue Age: %d years',T_vals(i)));
+        'DisplayName',sprintf('Issue Age: %d years',ages(i)));
 end
 
 xlabel('Time Since Policy was Issued (Years)');
@@ -179,7 +179,7 @@ ylabel('Reserve Value ($)');
 title('Gompertz Mortality');
 legend('Location','best');
 xlim([0 T]);
-ylim([0 S]);
+ylim([100000 S]);
 grid on;
 hold off;
 
@@ -188,17 +188,17 @@ subplot(1,2,2);
 hold on;
 
 for i = 1:length(ages)
-    plot(t,Makeham_reserves(i,:),'-o', ...
+    plot(t,Makeham_reserves(i,:),'LineStyle', line_styles{i}, ...
         'Color',colors(i,:), ...
         'LineWidth',1.5, ...
-        'DisplayName',sprintf('Issue Age: %d years',T_vals(i)));
+        'DisplayName',sprintf('Issue Age: %d years',ages(i)));
 end
 
 xlabel('Time Since Policy was Issued (Years)');
 ylabel('Reserve Value ($)');
 title('Makeham Mortality');
 legend('Location','best');
-xlim([0 T]);
+xlim([100 T]);
 ylim([0 S]);
 grid on;
 hold off;

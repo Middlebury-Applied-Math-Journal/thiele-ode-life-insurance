@@ -179,7 +179,7 @@ ylabel('Reserve Value ($)');
 title('Gompertz Mortality');
 legend('Location','best');
 xlim([0 T]);
-ylim([0 S]);
+ylim([10000 S]);
 grid on;
 hold off;
 
@@ -199,7 +199,7 @@ ylabel('Reserve Value ($)');
 title('Makeham Mortality');
 legend('Location','best');
 xlim([0 T]);
-ylim([0 S]);
+ylim([10000 S]);
 grid on;
 hold off;
 
