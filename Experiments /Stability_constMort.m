@@ -376,7 +376,7 @@ T0_stability_results = table(h_vals', ...
 disp(T0_stability_results);
 
 %%
-%Add other motality models for quick discussion
+%Add other mortality models for quick discussion
 ages = [30 50 70 90];
 
 t=linspace(0, T,1000);
