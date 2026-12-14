@@ -282,7 +282,7 @@ mu = @(t) mu_const;
 
 
 %creating timegrid
-N_vals = [10, 100, 200, 400, 1000, 2000, 10000, 100000];
+N_vals = [1:20, 25, 30,40, 50, 75, 100,150, 200, 300, 400, 500, 600, 700, 1000, 2000, 10000, 100000];
 
 %preallocte reserve arrays
 V0_euler = zeros(size(N_vals));
@@ -309,7 +309,7 @@ for i = 1:length(N_vals)
     V_trap(1) = S;
     
     % Solve using numerical methods averaging over 100 repeated simulations
-    repeats = 5000;
+    repeats = 1000;
     tic;
     for r=1:repeats
         V_euler(1) = S;
