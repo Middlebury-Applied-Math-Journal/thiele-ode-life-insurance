@@ -3,7 +3,6 @@ clc;
 close all;
 addpath('../SRC');
 
-
 %% Analytical Solution for Constant Mortality
 % Parameters from previous textbook example
 T = 20;
@@ -12,21 +11,21 @@ P = 2500;
 delta = 0.04;
 x = 30; %age
 
-% mortality
+% Define mortality
 mu_const = 0.01;
 
-%creating timegrid
+%Creating timegrid
 t=linspace(0,T,401);
 
-%Setting up components
-A= delta +mu_const;
+% Setting up Thiele's Components
+A= delta + mu_const;
 B= P-mu_const*S;
 
 % Creating exact reserve
 V_exact_constant = @(t) -B/A + (S + B/A)*exp(A*(t-T));
 V_constant = V_exact_constant(t);
 
-% Find reserve at year 10, indicated year of textbook. Same as 40 years old
+% Find reserve at year 10, indicated year of textbook. Age (x+t) = 40 years old
 YR10 = find(t == 10,1);
 YR20 = find(t == T,1);
 YR0 = find(t == 0,1);
@@ -63,10 +62,11 @@ for n = 1:length(t)
     tn = t(n);
     % Calculating the integral from xmin=tn to xmax=T
     integral_sol_gomp = integral(full_int_gomp,tn,T);
+    % Calculate exact solution under Gompertz
     V_exact_gompertz(n) = (I(T)*S - integral_sol_gomp)/I(tn);
 end
 
-% Find reserve at year 10, indicated year of textbook. Same as 40 years old
+% Find reserve at year 0,10,20
 YR0 = find(t == 0,1);
 YR10 = find(t == 10,1);
 YR20 = find(t == T,1);
@@ -84,7 +84,7 @@ P = 2500;
 delta = 0.04;
 x = 30;
 
-% Seeting up Gompertz mortality parameters
+% Steting up Gompertz mortality parameters
 A = 0.00022;
 B = 2.7e-6;
 c = 1.124;
@@ -93,7 +93,7 @@ mu = @(t) A + B*c.^(x+t);
 % Creating derived Integrating factor
 I = @(t) exp(-delta*t -A*t - (B*c.^(x+t))/log(c));
 
-% Creating time step grid
+% Creating time step grid with 400 steps
 t = linspace(0,T,401);
 
 % Initializing reserve array
@@ -107,10 +107,11 @@ for n = 1:length(t)
     tn = t(n);
     % Calculating the integral from xmin=tn to xmax=T
     integral_sol_mak = integral(full_int_mak,tn,T);
+    % Calculate exact solution under Makeham
     V_exact_makeham(n) = (I(T)*S - integral_sol_mak)/I(tn);
 end
 
-% Find reserve at year 10, indicated year of textbook. Same as 40 years old
+% Find reserve at year 0,10,20 
 YR0 = find(t == 0,1);
 YR10 = find(t == 10,1);
 YR20 = find(t == T,1);
@@ -119,8 +120,8 @@ fprintf('Makeham reserve at year 0: %.10f\n',V_exact_makeham(YR0));
 fprintf('Makeham reserve at year 10: %.10f\n',V_exact_makeham(YR10));
 fprintf('Makeham reserve at year 20: %.10f\n',V_exact_makeham(YR20));
 
-%%
-%check using terminal condition 
+%% Error Checks
+% Check if method is obtaining desired terminal condition
 fprintf('Constant mortality error: %.10f\n',abs(V_constant(YR20) -S));
 fprintf('Gompertz mortality error: %.10f\n',abs(V_exact_gompertz(YR20) -S));
 fprintf('Makeham mortality error: %.10f\n',abs(V_exact_makeham(YR20) -S));

@@ -19,7 +19,7 @@ B= P-mu_const*S;
 % Creating exact reserve
 V_exact = @(t) -B/A + (S + B/A)*exp(A*(t-T));
 
-%Set up changing N Values
+%Set up changing N Values. 
 N_vals = [10, 20, 40, 80, 160, 320, 640, 1280];
 
 %set up error arrays to store
@@ -27,7 +27,7 @@ errors_euler = zeros(size(N_vals));
 errors_RK = zeros(size(N_vals));
 errors_trap = zeros(size(N_vals));
 
-%create a for loop going through step sizes
+%create a for loop going through step sizes 
 for i = 1:length(N_vals)
     N= N_vals(i);
     h= -T/N;
@@ -48,6 +48,7 @@ for i = 1:length(N_vals)
         V_RK(n+1) = my_RK_thiele(t(n),V_RK(n),h,delta,P,S,mu);
     end
     
+    %choosing year 10
     yr10 = N/2 +1;
     errors_euler(i) = abs(V_euler(yr10)-V_exact(10));
     errors_RK(i) = abs(V_RK(yr10)-V_exact(10));
@@ -89,22 +90,6 @@ legend('Euler', 'RK4', 'Trapezoidal', 'Location', 'best');
 grid on;
 hold off;
 
-%% Plot Absolute Errors
 
-h_vals = T./N_vals;
-
-figure;
-plot(h_vals, errors_euler, 'o-', 'LineWidth', 2);
-hold on;
-plot(h_vals, errors_RK, 's-', 'LineWidth', 2);
-plot(h_vals, errors_trap, '^-', 'LineWidth', 2);
-
-xlabel('Absolute Step Size |h|');
-ylabel('Absolute Error at Year 10');
-ylim([-100 1500]);
-title('Numerical Error Under Constant Mortality');
-legend('Euler', 'RK4', 'Trapezoidal', 'Location', 'best');
-grid on;
-hold off;
 
 

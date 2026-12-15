@@ -108,20 +108,6 @@ YR10 = find(t == 10,1);
 
 fprintf('Makeham reserve at year 10: %.10f\n',V_exact_makeham(YR10));
 
-%% Plot all three analytical solutions
-figure;
-plot(t, V_constant, 'LineWidth',2);
-hold on;
-plot(t, V_exact_makeham, 'LineWidth',2);
-plot(t, V_exact_gompertz, 'LineWidth',2);
-xlabel('Time (yrs)');
-ylabel('Reserve Amount');
-ylim([10000 30000]);
-xlim([0 3])
-title('Analytical Solutions for Mortality Laws in Thieles ODE');
-legend('Constant Mortality','Gompertz','Makeham','Location','best');
-grid on;
-hold off;
 
 %% Convergence Analysis 
 
