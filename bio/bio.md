@@ -1,3 +1,5 @@
-# Name
+# Molly Nordquist
 
-This is the location for your biography information.
+I’ve enjoyed math since I was young. I was very quiet and didn't like talking in class, so math was my escape. I didn't feel the pressure to speak a lot and be the loudest in the room when I was doing math, instead, I could just work through the problem. Over the years, it became more than an escape. I really enjoyed the problem-solving; it was fun and engaging. I came to love how each year built on the last. Solving problems that pulled together ideas from multiple courses felt satisfying and rewarding.
+I always enjoyed science as well, and coming into college I debated pursuing either math or chemistry. After taking a semester of chem, I soon realized I didn't enjoy the lab component, the main part of chem. Instead, I really only enjoyed the math aspect of my chem class. After that, it became clear that math was my path. 
+Math in college has taught me so much. It definitely came with challenges and was a shift from high school math. At times, I struggled but over the years, I built a community of support and learned how to collaborate, work efficiently, and study intentionally, and I really owe that to all the wonderful professors and classmates in the Middlebury math department. These are skills I can apply to many aspects of life, and I’m incredibly grateful to have chosen this path and pursued applied math in college.
