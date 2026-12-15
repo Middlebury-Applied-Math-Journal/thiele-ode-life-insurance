@@ -12,8 +12,6 @@ Life insurance companies must set aside funds, known as reserves, to pay future 
     - `results/` — location of exported figures
     - `src/` — location of function files
     - `validation/` — location of code validating core algorithm
-
-## MATLAB Software Instructions
  
 
 ## Attribution and AI Disclosure statement
