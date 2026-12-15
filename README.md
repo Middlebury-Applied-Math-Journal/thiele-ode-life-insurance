@@ -24,4 +24,4 @@ Figures: Used ChatGPT to give suggestions on color and aesthetics.
 Article: Used Grammarly extension to aid in grammatical issues within prose. Used ChatGPT to give additional feedback on prose structuring issues. 
 
 # Existing Repositories and Code Resources
-All code was written using examples from textbooks. MATworks used as aid in notation.  
+All code was written from scratch using textbook examples. Additional coding aid from MathWorks. 
