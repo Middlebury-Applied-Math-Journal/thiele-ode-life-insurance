@@ -8,10 +8,10 @@ Life insurance companies must set aside funds, known as reserves, to pay future 
 - `pdf/` — location of the final PDF paper
 - `bio/` — location of bio information and image
 - `MATLAB/` — folder holding MATLAB files
-    - `experiments/` — location of code recreating all results in paper
-    - `results/` — location of exported figures
+    - `experiments/` — location of code producing all experiments in the paper
+    - `results/` — location of figures and tables 
     - `src/` — location of function files
-    - `validation/` — location of code validating core algorithm
+    - `validation/` — location of code validating algorithm and analytical solutions
  
 
 ## Attribution and AI Disclosure statement
