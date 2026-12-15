@@ -15,11 +15,10 @@ Life insurance companies must set aside funds, known as reserves, to pay future 
  
 
 ## Attribution and AI Disclosure statement
-# AI tool usage
 
 Code: Used ChatGPT to decode by asking questions about errors.
 Figures: Used ChatGPT to give suggestions on color and aesthetics.
 Article: Used Grammarly extension to aid in grammatical issues within prose. Used ChatGPT to give additional feedback on prose structuring issues. 
 
-# Existing Repositories and Code Resources
+## Existing Repositories and Code Resources
 All code was written from scratch using textbook examples. Additional coding aid from MathWorks. 
